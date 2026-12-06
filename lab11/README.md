@@ -99,15 +99,15 @@ it (`20 + dp[1][1] = 20`). The cell stays 30.
 **TODO 1.1:** Use the lecture example. For each cell, show the value for
 skipping the item, the value for taking it, and the resulting cell value.
 
-| Cell | Skip | Take | Result |
-|---|---|---|---|
-| `dp[2][5]` | TODO | TODO | TODO |
-| `dp[2][10]` | TODO | TODO | TODO |
-| `dp[3][10]` | TODO | TODO | TODO |
+| Cell        | Skip | Take           | Result |
+|-------------|------|----------------|--------|
+| `dp[2][5]`  | `0`  | `20 + 0 = 20`  | `20`   |
+| `dp[2][10]` | `30` | `20 + 0 = 20`  | `30`   |
+| `dp[3][10]` | `30` | `20 + 20 = 40` | `40`   |
 
 Which items produce the final answer? Give their total weight and value.
 
-**TODO**
+Items 2 and 3 produce the final answer. Their total weight is `5 + 5 = 10` and their total value is `20 + 20 = 40`.
 
 ### Recover the selected items
 
@@ -143,18 +143,23 @@ Keep all inputs unchanged.
 1.  Derive the time and space bounds for building the table in terms of `n`
     and `W`. Give the traceback time separately.
 
-    **TODO**
+        There are (n + 1)(W + 1) cells in the table. Each of the cells occupies constant space and requires constant
+        time to calculate. Thus, time and space complexity are both O(nW). The traceback time is O(n) because each item
+        is considered once.
 
 2.  A positive capacity stored in `b` binary bits can be as large as
     `2^b - 1`. Why is the table algorithm called *pseudo-polynomial*? What
     happens to its number of columns as `b` grows?
 
-    **TODO**
+        The table algorithm is called pseudo-polynomial because its complexity is dependent on the value of W. This is
+        independent of the length of its binary form. With b bits, W can reach 2^b - 1, so the number of columns that
+        need to be considered can grow exponentially to 2^b.
 
 3.  Memoization would instead start at `dp[n][W]` and save only the cells
     that the recursion reaches. Give one advantage of each approach.
 
-    **TODO**
+        Memoization can prevent computation of unnecessary subproblems. Tabulation can avoid recursion, which provides
+        benefits like eliminating recursive stack overhead.
 
 ---
 
@@ -216,20 +221,29 @@ reverse them before joining.
 Use the lecture's `x = "ABCB"` and `y = "BDCAB"`. The completed table is
 provided so you can focus on the traceback.
 
-| Prefix of `x` | Empty | B | BD | BDC | BDCA | BDCAB |
-|---|---|---|---|---|---|---|
-| Empty | 0 | 0 | 0 | 0 | 0 | 0 |
-| A | 0 | 0 | 0 | 0 | 1 | 1 |
-| AB | 0 | 1 | 1 | 1 | 1 | 2 |
-| ABC | 0 | 1 | 1 | 2 | 2 | 2 |
-| ABCB | 0 | 1 | 1 | 2 | 2 | 3 |
+| Prefix of `x` | Empty | B  | BD | BDC | BDCA | BDCAB |
+|---------------|-------|----|----|-----|------|-------|
+| Empty         | 0     | 0  | 0  | 0   | 0    | 0     |
+| A             | 0     | 0  | 0  | 0   | 1    | 1     |
+| AB            | 0     | 1  | 1  | 1   | 1    | 2     |
+| ABC           | 0     | 1  | 1  | 2   | 2    | 2     |
+| ABCB          | 0     | 1  | 1  | 2   | 2    | 3     |
 
 **TODO 2.1:** Starting at `(4, 5)`, list each visited `(i, j)`, the move
 made, and any character recorded. Stop when either index reaches zero.
 Give the final subsequence. Explain the move from `(3, 4)` using the two
 neighboring values.
 
-**TODO**
+| Cell Visited | Move Made | Character Recorded |
+|--------------|-----------|--------------------|
+| (4, 5)       | Diagonal  | B                  |
+| (3, 4)       | Left      | -                  |
+| (3, 3)       | Diagonal  | C                  |
+| (2, 2)       | Left      | -                  |
+| (2, 1)       | Diagonal  | B                  |
+| (1, 0)       | 0 reached | -                  |
+
+    The final subsequence is BCB. At (3, 4), the left neighbor is 2 and the upper neighbor is 1, so move left.
 
 ### 2.2 Implementation and analysis
 
@@ -244,12 +258,14 @@ Empty input strings are valid and have an empty LCS. Keep inputs unchanged.
 1.  For strings of lengths `m` and `n`, derive the table's time and space
     bounds and the traceback time.
 
-    **TODO**
+        The table has (m + 1)(n + 1) cells. Each cell is computed in constant time and occupies constant space. Thus,
+        both the time and space complexities are O(mn). The traceback time is O(m + n) because at least one index
+        is decremented with each iteration, so a maximum of m + n iterations can happen.
 
 2.  If we only needed the length, which rows would we need to keep while
     computing a new row?
 
-    **TODO**
+        Only the previous row and the current row would be necessary in that case.
 
 ---
 
@@ -312,23 +328,24 @@ drops entries that only came from backward edges.
 
 Use the lecture network with `s = 0`, `A = 1`, `B = 2`, and `t = 3`:
 
-| Edge | `s -> A` | `s -> B` | `A -> B` | `A -> t` | `B -> t` |
-|---|---|---|---|---|---|
-| Capacity | 10 | 8 | 5 | 7 | 10 |
+| Edge     | `s -> A` | `s -> B` | `A -> B` | `A -> t` | `B -> t` |
+|----------|----------|----------|----------|----------|----------|
+| Capacity | 10       | 8        | 5        | 7        | 10       |
 
 **TODO 3.1:** Trace Edmonds–Karp. The first round is done for you.
 
-| Round | Path | Bottleneck | Total flow |
-|---|---|---|---|
-| 1 | `s -> A -> t` | 7 | 7 |
-| 2 | TODO | TODO | TODO |
-| 3 | TODO | TODO | TODO |
+| Round | Path                | Bottleneck | Total flow |
+|-------|---------------------|------------|------------|
+| 1     | `s -> A -> t`       | 7          | 7          |
+| 2     | `s -> B -> t`       | 8          | 15         |
+| 3     | `s -> A -> B -> t`  | 2          | 17         |
 
 After round 3, BFS cannot reach `t`. Which vertices can it reach? Use them
 as `S`. List the edges from `S` to `T` and add their capacities. How does
 this compare with the total flow?
 
-**TODO**
+    BFS can reach vertices s, A, and B. The edges from S to T are A -> t and B -> t,  with a total capacity of 17. This
+    is equivalent to the total flow.
 
 ### 3.2 Implementation and analysis
 
@@ -341,19 +358,21 @@ flow matrix. Keep `capacity` unchanged.
 1.  Why do we add `b` to `residual[v][u]`? What can go wrong without
     backward edges?
 
-    **TODO**
+        Backward edges enable the algorithm to backpedal on assigned flow, so it can be scrapped or redirected. Without
+        backward edges, earlier greedy choices can hinder the algorithm from attaining maximum flow.
 
 2.  Consider the diamond network with `s -> A`, `s -> B`, `A -> t`, and
     `B -> t`, each with capacity `C`, plus `A -> B` with capacity 1. How
     many rounds does Edmonds–Karp take? Why could a version that picks *any*
     augmenting path take `2C` rounds?
 
-    **TODO**
+        Edmonds-Karp takes two rounds. A version that picks any augmenting path could alternate between s -> A -> B -> t
+        and s -> B -> A -> t. This would only send one unit of flow per round and require 2C rounds in total.
 
 3.  Edmonds–Karp performs `O(VE)` rounds, and each call to `bfs_path` may
     scan the whole matrix. Give the total running time.
 
-    **TODO**
+        There are O(VE) rounds, each needing O(V^2) time for the matrix BFS. Thus, the total running time is O(V^3E).
 
 ---
 
