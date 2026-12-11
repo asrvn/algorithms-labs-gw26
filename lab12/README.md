@@ -82,15 +82,15 @@ The `A` round makes no changes.
 **TODO 1.1:** Complete these updates in order. Show the sum used for each
 candidate. Use values available in that round.
 
-| Round | Entry | Old value | Candidate | New value |
-|---|---|---|---|---|
-| `B` | `A -> C` | 7 | TODO | TODO |
-| `C` | `A -> D` | infinity | TODO | TODO |
-| `C` | `B -> D` | infinity | TODO | TODO |
+| Round | Entry    | Old value | Candidate    | New value |
+|-------|----------|-----------|--------------|-----------|
+| `B`   | `A -> C` | 7         | `3 + 2 = 5`  | `5`       |
+| `C`   | `A -> D` | infinity  | `5 + 1 = 6`  | `6`       |
+| `C`   | `B -> D` | infinity  | `2 + 1 = 3`  | `3`       |
 
 Give a shortest path from `A` to `D` and its length. 
 
-[**TODO**]
+The shortest path is `A -> B -> C -> D`, and it has a length of `3 + 2 + 1 = 6`.
 
 ### 1.2 Implementation and analysis
 
@@ -99,14 +99,20 @@ zero diagonal entries. Other entries are finite edge weights or `inf`.
 The graph may be directed. Return the distance matrix, or `None` if a
 negative cycle exists. An empty matrix returns `[]`.
 
-
-
-
 **TODO 1.3:** Derive the time and auxiliary space bounds from the loops
 and copied matrix. Explain why a route found through `B` can be reused
 in the later `C` round. 
 
-
+    The time complexity is Theta(n^3). The algorithm involves three nested loops, and each loop executes n times. The last
+    loop performs constant time operations. Copying the matrix during initialization takes Theta(n^2) time. At the end,
+    checking over the diagonal takes Theta(n) time. These do not change the Theta(n^3) from the nested loops.
+    
+    The auxiliary space complexity is Theta(n^2) because the algorithm just copies the n x n matrix passed to it, and
+    variables used occupy constant space.
+    
+    A route found through B can be reused in the later C round because the shortest distances found in earlier rounds
+    remain valid. During the round with B, the distance from A to C becomes 5. During the round with C, this
+    distance can be retained to calculate the distance from A to D.
 
 ---
 
@@ -121,11 +127,11 @@ string `a` into string `b`. Each **insertion**, **deletion**, or
 Let `dp[i][j]` be the distance from the first `i` characters of `a` to the
 first `j` characters of `b`. The last operation gives three possibilities:
 
-| Operation | Cost from a smaller problem |
-|---|---|
-| Delete `a[i-1]` | `dp[i-1][j] + 1` |
-| Insert `b[j-1]` | `dp[i][j-1] + 1` |
-| Substitute or match | `dp[i-1][j-1] + cost` |
+| Operation           | Cost from a smaller problem |
+|---------------------|-----------------------------|
+| Delete `a[i-1]`     | `dp[i-1][j] + 1`            |
+| Insert `b[j-1]`     | `dp[i][j-1] + 1`            |
+| Substitute or match | `dp[i-1][j-1] + cost`       |
 
 Here `cost` is 0 when the characters match and 1 otherwise. Take the
 smallest of the three values. The base cases also count edits:
@@ -154,15 +160,23 @@ EDIT-DISTANCE(a, b)
 
 Use `a = "cat"` and `b = "cut"`. The first two rows are provided.
 
-| Prefix of `a` | Empty | c | cu | cut |
-|---|---|---|---|---|
-| Empty | 0 | 1 | 2 | 3 |
-| c | 1 | 0 | 1 | 2 |
-| ca | 2 | TODO | TODO | TODO |
-| cat | 3 | TODO | TODO | TODO |
+| Prefix of `a` | Empty | c   | cu  | cut |
+|---------------|-------|-----|-----|-----|
+| Empty         | 0     | 1   | 2   | 3   |
+| c             | 1     | 0   | 1   | 2   |
+| ca            | 2     | `1` | `1` | `2` |
+| cat           | 3     | `2` | `2` | `1` |
 
 **TODO 2.1:** Fill the six cells. For `dp[2][2]`, show all three candidate
 costs and identify the operation that produces the minimum. 
+
+    Candidate costs:
+    
+        Deletion: dp[1][2] + 1 = 1 + 1 = 2
+        Insertion: dp[2][1] + 1 = 1 + 1 = 2
+        Substitution: dp[1][1] + 1 = 0 + 1 = 1
+    
+    Substitution is the operation that produces the minimum.
 
 ### 2.2 Implementation and analysis
 
@@ -172,6 +186,16 @@ Empty strings are valid inputs. Character comparisons are case-sensitive.
 **TODO 2.3:** Derive time and space bounds for lengths `m` and `n`.
 Explain why transforming an empty string into a nonempty string requires
 a nonzero base-case value.
+
+    The time complexity is Theta(mn). The algorithm involves two nested loops, with the first loop executing m times and
+    the second loop executing n times. All of the iterations perform constant time operations to evaluate the three
+    candidates and take the minimum.
+
+    The space complexity is also Theta(mn) because the algorithm creates a table containing `(m + 1)(n + 1)` cells
+    during initialization.
+
+    Transforming an empty string into a nonempty string requires a nonzero base-case value because one insertion is
+    necessary per character. The base case cost is the length of the nonempty string as a result.
 
 ---
 
